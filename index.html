@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KingApp لتصنع تطبيقك الاول👑</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <!-- الهيدر والشعار -->
+    <header class="navbar">
+        <div class="logo">
+            <div class="brand-title">
+                <h1>King<span>App</span> <small class="slogan">لتصنع تطبيقك الاول👑</small></h1>
+            </div>
+        </div>
+        <div class="badge">v1.0 • Web to App Builder</div>
+    </header>
+
+    <!-- القسم الرئيسي -->
+    <main class="builder-container">
+        
+        <!-- لوحة الإعدادات (يمين) -->
+        <section class="config-panel">
+            <h2>إعدادات التطبيق 🛠️</h2>
+            <p class="subtitle">حوّل موقعك أو فكرتك إلى تطبيق أندرويد متكامل</p>
+
+            <!-- اختيار نوع المشروع -->
+            <div class="tabs">
+                <button class="tab-btn active" data-type="url">رابط موقع (URL)</button>
+                <button class="tab-btn" data-type="html">كود HTML مباشر</button>
+            </div>
+
+            <!-- اسم التطبيق واسم الحزمة -->
+            <div class="form-row">
+                <div class="input-group">
+                    <label for="appName">اسم التطبيق:</label>
+                    <input type="text" id="appName" value="تطبيقي الملكي" placeholder="مثال: Killmy Game">
+                </div>
+                <div class="input-group">
+                    <label for="packageName">اسم الحزمة (Package ID):</label>
+                    <input type="text" id="packageName" value="com.kingapp.myapp" dir="ltr">
+                </div>
+            </div>
+
+            <!-- الحقل الإجباري: فكرة التطبيق -->
+            <div class="input-group">
+                <label for="appIdea">فكرة التطبيق (مطلوب) <span class="required-star">*</span>:</label>
+                <textarea id="appIdea" rows="3" placeholder="مثال: سوبر ماركت الكتروني....." required></textarea>
+                <small class="error-msg hidden" id="ideaError">⚠️ يرجى كتابة فكرة التطبيق قبل المتابعة!</small>
+            </div>
+
+            <!-- إدخال الرابط أو الكود -->
+            <div class="input-group" id="urlInputGroup">
+                <label for="appUrl">رابط الموقع (URL):</label>
+                <input type="url" id="appUrl" value="https://example.com" dir="ltr" placeholder="https://your-site.vercel.app">
+            </div>
+
+            <div class="input-group hidden" id="htmlInputGroup">
+                <label for="appHtml">كود HTML / CSS / JS:</label>
+                <textarea id="appHtml" rows="5" dir="ltr" placeholder="<h1>أهلاً بك في تطبيقي!</h1>"></textarea>
+            </div>
+
+            <!-- الأيقونة واللون -->
+            <div class="form-row">
+                <div class="input-group">
+                    <label for="appIcon">أيقونة التطبيق:</label>
+                    <input type="file" id="appIcon" accept="image/*">
+                </div>
+                <div class="input-group">
+                    <label for="themeColor">لون شريط الحالة:</label>
+                    <input type="color" id="themeColor" value="#ffb703">
+                </div>
+            </div>
+
+            <!-- خصائص إضافية -->
+            <div class="switches-grid">
+                <label class="switch-item">
+                    <input type="checkbox" id="optSplash" checked>
+                    <span>شاشة ترحيب (Splash Screen)</span>
+                </label>
+                <label class="switch-item">
+                    <input type="checkbox" id="optFullscreen">
+                    <span>ملء الشاشة (Full Screen)</span>
+                </label>
+                <label class="switch-item">
+                    <input type="checkbox" id="optZoom">
+                    <span>تفعيل التكبير (Zoom)</span>
+                </label>
+                <label class="switch-item">
+                    <input type="checkbox" id="optJs" checked>
+                    <span>تفعيل JavaScript</span>
+                </label>
+            </div>
+
+            <!-- زر البناء -->
+            <button class="build-btn" id="buildAppBtn">إنشاء وبناء التطبيق الآن 🚀</button>
+        </section>
+
+        <!-- المعاينة الحية لشاشة الهاتف (يسار) -->
+        <section class="preview-panel">
+            <div class="phone-frame">
+                <div class="phone-notch"></div>
+                <div class="phone-status-bar" id="previewStatusBar">
+                    <span>9:41</span>
+                    <span>📶 🔋</span>
+                </div>
+                <div class="phone-app-header" id="previewHeader">
+                    <img id="previewIcon" src="https://placehold.co/40x40/0b0e14/ffb703?text=👑" alt="Icon">
+                    <span id="previewTitle">تطبيقي الملكي</span>
+                </div>
+                <div class="phone-screen" id="previewScreen">
+                    <div class="screen-placeholder">
+                        <span class="big-icon">📱</span>
+                        <h3 id="screenAppName">تطبيقي الملكي</h3>
+                        <p id="screenUrlText" dir="ltr">https://example.com</p>
+                        <button class="test-preview-btn" id="runLivePreview">تشغيل المعاينة الحية ▶️</button>
+                    </div>
+                    <iframe id="liveIframe" class="hidden" sandbox="allow-scripts allow-same-origin"></iframe>
+                </div>
+                <div class="phone-nav-bar">
+                    <span>◁</span>
+                    <span>○</span>
+                    <span>▢</span>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- نافذة البريد الإلكتروني وتفاصيل البناء (Modal) -->
+    <div class="modal-overlay" id="buildModal">
+        <div class="modal-content">
+            <div class="modal-icon">📩</div>
+            <h3>إكمال إنشاء التطبيق</h3>
+            
+            <!-- صندوق البريد الإلكتروني -->
+            <div class="email-box">
+                <span id="targetEmail" dir="ltr">kingapp.19k@gmail.com</span>
+                <button class="copy-btn" id="copyEmailBtn" title="نسخ البريد">نسخ 📋</button>
+            </div>
+
+            <!-- النص المطلوب -->
+            <p class="instruction-text">
+                تواصل مع البريد الالكتروني في الأعلى وسيتم انشاء تطبيقك وتسليمك لتوقيعه (SHA-26) وملف توقيع التطبيق (.k12)
+            </p>
+
+            <!-- أزرار الإرسال عبر Gmail -->
+            <div class="modal-actions">
+                <a href="#" target="_blank" id="sendGmailBtn" class="gmail-btn">
+                    إرسال معلومات التطبيق عبر Gmail ✉️
+                </a>
+                <a href="#" id="sendDefaultMailBtn" class="secondary-mail-btn">
+                    فتح في تطبيق البريد الافتراضي
+                </a>
+                <button class="close-modal-btn" id="closeBuildModal">إغلاق</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
