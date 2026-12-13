@@ -6,7 +6,7 @@
 
 ## 🌐 رابط المعاينة المباشرة (Live Demo)
 
-🔗 **رابط المنصة:** [اضغط هنا لتجربة KingApp](https://your-kingapp-link.vercel.app) 
+🔗 **رابط المنصة:** [اضغط هنا لتجربة KingApp](https://kingapp-sy.vercel.app) 
 
 ---
 
