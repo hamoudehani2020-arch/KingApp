@@ -1,189 +1,216 @@
-// عناصر التحكم
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { getFirestore, collection, addDoc, query, where, getDocs } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+let auth = null;
+let db = null;
+let currentUser = null;
+let currentSource = "url";
+
+// 1. نظام التبويبات والأزرار
 const tabBtns = document.querySelectorAll(".tab-btn");
-const urlInputGroup = document.getElementById("urlInputGroup");
-const htmlInputGroup = document.getElementById("htmlInputGroup");
+const tabContents = document.querySelectorAll(".tab-content");
 
-const appNameInput = document.getElementById("appName");
-const packageNameInput = document.getElementById("packageName");
-const appIdeaInput = document.getElementById("appIdea");
-const ideaError = document.getElementById("ideaError");
-const appUrlInput = document.getElementById("appUrl");
-const appHtmlInput = document.getElementById("appHtml");
-const appIconInput = document.getElementById("appIcon");
-const themeColorInput = document.getElementById("themeColor");
-const optFullscreen = document.getElementById("optFullscreen");
-const optSplash = document.getElementById("optSplash");
-const optZoom = document.getElementById("optZoom");
-const optJs = document.getElementById("optJs");
-
-// عناصر المعاينة
-const previewStatusBar = document.getElementById("previewStatusBar");
-const previewHeader = document.getElementById("previewHeader");
-const previewIcon = document.getElementById("previewIcon");
-const previewTitle = document.getElementById("previewTitle");
-const screenAppName = document.getElementById("screenAppName");
-const screenUrlText = document.getElementById("screenUrlText");
-const runLivePreview = document.getElementById("runLivePreview");
-const liveIframe = document.getElementById("liveIframe");
-const screenPlaceholder = document.querySelector(".screen-placeholder");
-
-// عناصر نافذة البريد الإلكتروني
-const buildAppBtn = document.getElementById("buildAppBtn");
-const buildModal = document.getElementById("buildModal");
-const copyEmailBtn = document.getElementById("copyEmailBtn");
-const sendGmailBtn = document.getElementById("sendGmailBtn");
-const sendDefaultMailBtn = document.getElementById("sendDefaultMailBtn");
-const closeBuildModal = document.getElementById("closeBuildModal");
-
-let currentMode = "url"; // url أو html
-
-// التبديل بين وضع الرابط ووضع كود HTML
-tabBtns.forEach(btn => {
-    btn.addEventListener("click", () => {
-        tabBtns.forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        currentMode = btn.dataset.type;
-
-        if (currentMode === "url") {
-            urlInputGroup.classList.remove("hidden");
-            htmlInputGroup.classList.add("hidden");
-            screenUrlText.textContent = appUrlInput.value || "https://example.com";
-        } else {
-            urlInputGroup.classList.add("hidden");
-            htmlInputGroup.classList.remove("hidden");
-            screenUrlText.textContent = "Custom HTML Code Mode";
-        }
-        resetPreviewScreen();
-    });
-});
-
-// تحديث الاسم والرابط مباشرة في شاشة الهاتف
-appNameInput.addEventListener("input", () => {
-    const val = appNameInput.value.trim() || "تطبيقي الملكي";
-    previewTitle.textContent = val;
-    screenAppName.textContent = val;
-});
-
-appUrlInput.addEventListener("input", () => {
-    if (currentMode === "url") {
-        screenUrlText.textContent = appUrlInput.value.trim() || "https://example.com";
-    }
-});
-
-// إزالة رسالة الخطأ بمجرد الكتابة في حقل فكرة التطبيق
-appIdeaInput.addEventListener("input", () => {
-    if (appIdeaInput.value.trim() !== "") {
-        appIdeaInput.classList.remove("input-error");
-        ideaError.classList.add("hidden");
-    }
-});
-
-// تغيير لون شريط الحالة
-themeColorInput.addEventListener("input", () => {
-    previewStatusBar.style.backgroundColor = themeColorInput.value;
-});
-
-// وضع ملء الشاشة
-optFullscreen.addEventListener("change", () => {
-    if (optFullscreen.checked) {
-        previewHeader.classList.add("hidden");
-    } else {
-        previewHeader.classList.remove("hidden");
-    }
-});
-
-// رفع ومعاينة أيقونة التطبيق
-appIconInput.addEventListener("change", (e) => {
-    const file = e.target.files[0];
-    if (file) {
-        const reader = new FileReader();
-        reader.onload = (event) => {
-            previewIcon.src = event.target.result;
-        };
-        reader.readAsDataURL(file);
-    }
-});
-
-// تشغيل المعاينة الحية داخل إطار الهاتف
-runLivePreview.addEventListener("click", () => {
-    screenPlaceholder.classList.add("hidden");
-    liveIframe.classList.remove("hidden");
-
-    if (currentMode === "url") {
-        liveIframe.src = appUrlInput.value.trim() || "https://example.com";
-    } else {
-        const htmlContent = appHtmlInput.value || "<h2 style='font-family:sans-serif;text-align:center;margin-top:50px;'>أهلاً بك في KingApp!</h2>";
-        liveIframe.srcdoc = htmlContent;
-    }
-});
-
-function resetPreviewScreen() {
-    liveIframe.classList.add("hidden");
-    liveIframe.src = "about:blank";
-    screenPlaceholder.classList.remove("hidden");
+function switchTab(tabId) {
+  tabBtns.forEach(btn => btn.classList.toggle("active", btn.dataset.tab === tabId));
+  tabContents.forEach(sec => {
+    sec.classList.toggle("active", sec.id === tabId);
+    sec.classList.toggle("hidden", sec.id !== tabId);
+  });
 }
 
-// التحقق من الحقل الإجباري وتجهيز رابط Gmail
-buildAppBtn.addEventListener("click", () => {
-    const appIdea = appIdeaInput.value.trim();
+tabBtns.forEach(btn => {
+  btn.addEventListener("click", () => {
+    if (btn.dataset.tab === "tab-preview") updatePreview();
+    switchTab(btn.dataset.tab);
+  });
+});
+
+const backBtn = document.querySelector(".back-to-builder");
+if (backBtn) {
+  backBtn.addEventListener("click", () => switchTab("tab-builder"));
+}
+
+// 2. أزرار التبديل بين رابط موقع أو كود مخصص
+document.querySelectorAll(".source-btn").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".source-btn").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    currentSource = btn.dataset.source;
+    document.getElementById("source-url-box").classList.toggle("hidden", currentSource !== "url");
+    document.getElementById("source-code-box").classList.toggle("hidden", currentSource !== "code");
+  });
+});
+
+// 3. تحديث شاشة الهاتف للمعاينة الحية
+function updatePreview() {
+  const title = document.getElementById("app-name").value || "تطبيقي الملكي";
+  const color = document.getElementById("theme-color").value;
+  const iframe = document.getElementById("preview-iframe");
+
+  document.getElementById("preview-title").textContent = title;
+  document.getElementById("phone-statusbar").style.background = color;
+
+  if (currentSource === "url") {
+    iframe.removeAttribute("srcdoc");
+    iframe.src = document.getElementById("app-url").value || "https://example.com";
+  } else {
+    iframe.removeAttribute("src");
+    iframe.srcdoc = document.getElementById("app-code").value;
+  }
+}
+
+// 4. زر المتابعة الرئيسي
+const continueBtn = document.getElementById("btn-continue-email");
+if (continueBtn) {
+  continueBtn.addEventListener("click", async () => {
+    const appName = document.getElementById("app-name").value.trim() || "تطبيقي الملكي";
+    const appPkg = document.getElementById("app-package").value.trim() || "com.kingapp.myapp";
+    const appIdea = document.getElementById("app-idea").value.trim();
+    const themeColor = document.getElementById("theme-color").value;
+    const sourceContent = currentSource === "url"
+      ? document.getElementById("app-url").value.trim()
+      : document.getElementById("app-code").value.trim();
 
     if (!appIdea) {
-        appIdeaInput.classList.add("input-error");
-        ideaError.classList.remove("hidden");
-        appIdeaInput.focus();
-        return;
+      alert("⚠️ يرجى كتابة فكرة التطبيق قبل المتابعة!");
+      document.getElementById("app-idea").focus();
+      return;
     }
 
-    const appName = appNameInput.value.trim() || "تطبيقي الملكي";
-    const pkgName = packageNameInput.value.trim() || "com.kingapp.myapp";
-    const sourceInfo = currentMode === "url" 
-        ? `رابط الموقع: ${appUrlInput.value.trim()}` 
-        : `نوع المشروع: كود HTML مخصص`;
+    let orderId = "طلب مباشر";
 
-    const features = [
-        optSplash.checked ? "شاشة ترحيب" : null,
-        optFullscreen.checked ? "ملء الشاشة" : null,
-        optZoom.checked ? "تفعيل التكبير" : null,
-        optJs.checked ? "تفعيل JavaScript" : null
-    ].filter(Boolean).join("، ") || "افتراضية";
+    if (db && currentUser) {
+      try {
+        const docRef = await addDoc(collection(db, "apps"), {
+          uid: currentUser.uid,
+          email: currentUser.email,
+          name: appName,
+          packageId: appPkg,
+          idea: appIdea,
+          sourceType: currentSource,
+          content: sourceContent,
+          themeColor: themeColor,
+          createdAt: new Date().toISOString()
+        });
+        orderId = docRef.id;
+        document.getElementById("order-id").textContent = orderId;
+        document.getElementById("order-success").classList.remove("hidden");
+        loadSavedApps();
+      } catch (e) {
+        console.warn("لم يتم الحفظ السحابي، سيتم المتابعة عبر البريد:", e);
+      }
+    }
 
-    const targetEmail = "kingapp.19k@gmail.com";
-    const subject = `طلب إنشاء تطبيق عبر KingApp: ${appName}`;
-    const body = `مرحباً فريق KingApp،\n\n` +
-                 `أرغب بإنشاء تطبيقي بالمواصفات التالية:\n` +
-                 `• اسم التطبيق: ${appName}\n` +
-                 `• فكرة التطبيق: ${appIdea}\n` +
-                 `• اسم الحزمة (Package): ${pkgName}\n` +
-                 `• ${sourceInfo}\n` +
-                 `• لون شريط الحالة: ${themeColorInput.value}\n` +
-                 `• الخصائص المفعلة: ${features}\n\n` +
-                 `بانتظار إنشاء التطبيق وتسليمي توقيعه (SHA-26) وملف توقيع التطبيق (.k12).`;
+    const subject = encodeURIComponent(`طلب إنشاء تطبيق جديد - ${appName}`);
+    const body = encodeURIComponent(
+      `مرحباً فريق KingApp 👑،\n\n` +
+      `أرغب ببناء تطبيقي بالمواصفات التالية:\n` +
+      `• رقم الطلب: ${orderId}\n` +
+      `• اسم التطبيق: ${appName}\n` +
+      `• اسم الحزمة (Package ID): ${appPkg}\n` +
+      `• نوع المصدر: ${currentSource === "url" ? "رابط موقع (URL)" : "كود مخصص"}\n` +
+      `• الرابط / الكود:\n${sourceContent}\n` +
+      `• لون شريط الحالة: ${themeColor}\n` +
+      `• فكرة التطبيق:\n${appIdea}\n`
+    );
 
-    const gmailUrl = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(targetEmail)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    const mailtoUrl = `mailto:${targetEmail}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+    window.location.href = `mailto:kingapp.19k@gmail.com?subject=${subject}&body=${body}`;
+  });
+}
 
-    sendGmailBtn.href = gmailUrl;
-    sendDefaultMailBtn.href = mailtoUrl;
-    buildModal.classList.add("active");
+// 5. نافذة تسجيل الدخول والخروج
+const authModal = document.getElementById("auth-modal");
+document.getElementById("login-btn").addEventListener("click", () => authModal.classList.remove("hidden"));
+document.getElementById("close-modal-btn").addEventListener("click", () => authModal.classList.add("hidden"));
+
+document.getElementById("google-login-btn").addEventListener("click", async () => {
+  if (!auth) {
+    alert("⚠️ جاري تحميل الاتصال بالسحابة...");
+    return;
+  }
+  try {
+    const provider = new GoogleAuthProvider();
+    await signInWithPopup(auth, provider);
+    authModal.classList.add("hidden");
+  } catch (err) {
+    alert("تعذر تسجيل الدخول: " + err.message);
+  }
 });
 
-// زر نسخ البريد الإلكتروني
-copyEmailBtn.addEventListener("click", () => {
-    navigator.clipboard.writeText("kingapp.19k@gmail.com").then(() => {
-        copyEmailBtn.textContent = "تم النسخ ✅";
-        setTimeout(() => {
-            copyEmailBtn.textContent = "نسخ 📋";
-        }, 2000);
+document.getElementById("logout-btn").addEventListener("click", () => {
+  if (auth) signOut(auth);
+});
+
+// 6. قراءة الإعدادات من موقعك السري (valuessecrecy.vercel.app)
+async function initFirebase() {
+  try {
+    const res = await fetch("https://valuessecrecy.vercel.app");
+    const htmlText = await res.text();
+
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(htmlText, "text/html");
+    const secretEl = doc.getElementById("secret-data");
+
+    if (!secretEl) {
+      console.error("لم يتم العثور على وسم secret-data في الموقع السري.");
+      return;
+    }
+
+    const firebaseConfig = JSON.parse(secretEl.textContent.trim());
+
+    const app = initializeApp(firebaseConfig);
+    auth = getAuth(app);
+    db = getFirestore(app);
+
+    onAuthStateChanged(auth, (user) => {
+      currentUser = user;
+      if (user) {
+        document.getElementById("login-btn").classList.add("hidden");
+        document.getElementById("user-info").classList.remove("hidden");
+        document.getElementById("user-avatar").src = user.photoURL || "";
+        document.getElementById("user-name").textContent = user.displayName || "مستخدم";
+        loadSavedApps();
+      } else {
+        document.getElementById("login-btn").classList.remove("hidden");
+        document.getElementById("user-info").classList.add("hidden");
+        document.getElementById("saved-apps-list").innerHTML = '<p class="muted">سجّل الدخول لعرض تطبيقاتك المحفوظة...</p>';
+      }
     });
-});
+  } catch (err) {
+    console.error("تعذر قراءة البيانات من الموقع السري:", err);
+  }
+}
 
-// إغلاق النافذة
-closeBuildModal.addEventListener("click", () => {
-    buildModal.classList.remove("active");
-});
+// 7. تحميل التطبيقات المحفوظة
+async function loadSavedApps() {
+  if (!db || !currentUser) return;
+  const listEl = document.getElementById("saved-apps-list");
+  listEl.innerHTML = "<p>جاري تحميل تطبيقاتك...</p>";
 
-buildModal.addEventListener("click", (e) => {
-    if (e.target === buildModal) {
-        buildModal.classList.remove("active");
+  try {
+    const q = query(collection(db, "apps"), where("uid", "==", currentUser.uid));
+    const snap = await getDocs(q);
+
+    if (snap.empty) {
+      listEl.innerHTML = "<p>لا توجد تطبيقات محفوظة بعد.</p>";
+      return;
     }
-});
+
+    listEl.innerHTML = "";
+    snap.forEach(doc => {
+      const data = doc.data();
+      listEl.innerHTML += `
+        <div class="saved-item">
+          <strong>👑 ${data.name}</strong>
+          <div style="font-size:0.8rem; color:#94a3b8;">${data.packageId}</div>
+          <p style="font-size:0.85rem; margin-top:4px;">${data.idea}</p>
+        </div>
+      `;
+    });
+  } catch (err) {
+    listEl.innerHTML = "<p>حدث خطأ أثناء جلب التطبيقات.</p>";
+  }
+}
+
+initFirebase();
