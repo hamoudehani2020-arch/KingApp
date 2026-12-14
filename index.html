@@ -1,217 +1,141 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>KingApp لتصنع تطبيقك الاول👑</title>
-    <link rel="stylesheet" href="style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KingApp 👑 - اصنع تطبيقك الأول</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
 </head>
 <body>
 
-    <!-- الهيدر والشعار وتسجيل الدخول -->
-    <header class="navbar">
-        <div class="logo">
-            <div class="brand-title">
-                <h1>King<span>App</span> <small class="slogan">لتصنع تطبيقك الاول👑</small></h1>
-            </div>
-        </div>
-
-        <div class="auth-area">
-            <!-- أزرار تسجيل الدخول (تظهر قبل الدخول) -->
-            <div id="authButtonsGroup" class="auth-buttons-group">
-                <button id="googleLoginBtn" class="auth-provider-btn google-btn">
-                    <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google">
-                    <span>Google</span>
-                </button>
-
-                <button id="githubLoginBtn" class="auth-provider-btn github-btn">
-                    <svg height="20" width="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-                        <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"></path>
-                    </svg>
-                    <span>GitHub</span>
-                </button>
-            </div>
-
-            <!-- معلومات المستخدم (تظهر بعد الدخول) -->
-            <div id="userProfile" class="user-profile hidden">
-                <img id="userAvatar" src="" alt="Avatar">
-                <div class="user-info">
-                    <span id="userName">المستخدم</span>
-                    <small id="userEmail" dir="ltr"></small>
-                </div>
-                <button id="logoutBtn" class="logout-btn" title="تسجيل الخروج">خروج</button>
-            </div>
-        </div>
-    </header>
-
-    <!-- القسم الرئيسي -->
-    <main class="builder-container">
-        
-        <!-- لوحة الإعدادات (يمين) -->
-        <section class="config-panel">
-            <div class="panel-header-row">
-                <div>
-                    <h2>إعدادات التطبيق 🛠️</h2>
-                    <p class="subtitle">حوّل موقعك أو فكرتك إلى تطبيق أندرويد واحفظه في السحابة</p>
-                </div>
-                <span class="badge">Firebase Cloud ☁️</span>
-            </div>
-
-            <!-- تنبيه تسجيل الدخول -->
-            <div id="loginWarningBanner" class="warning-banner">
-                🔐 يرجى تسجيل الدخول بحساب <strong>Google</strong> أو <strong>GitHub</strong> أولاً لحفظ وإنشاء تطبيقاتك في قاعدة البيانات.
-            </div>
-
-            <!-- اختيار نوع المشروع -->
-            <div class="tabs">
-                <button class="tab-btn active" data-type="url">رابط موقع (URL)</button>
-                <button class="tab-btn" data-type="html">كود HTML مباشر</button>
-            </div>
-
-            <!-- اسم التطبيق واسم الحزمة -->
-            <div class="form-row">
-                <div class="input-group">
-                    <label for="appName">اسم التطبيق:</label>
-                    <input type="text" id="appName" value="تطبيقي الملكي" placeholder="مثال: Google Web">
-                </div>
-                <div class="input-group">
-                    <label for="packageName">اسم الحزمة (Package ID):</label>
-                    <input type="text" id="packageName" value="com.kingapp.myapp" dir="ltr">
-                </div>
-            </div>
-
-            <!-- الحقل الإجباري: فكرة التطبيق -->
-            <div class="input-group">
-                <label for="appIdea">فكرة التطبيق (مطلوب) <span class="required-star">*</span>:</label>
-                <textarea id="appIdea" rows="3" placeholder="مثال: سوبر ماركت الكتروني....." required></textarea>
-                <small class="error-msg hidden" id="ideaError">⚠️ يرجى كتابة فكرة التطبيق قبل المتابعة!</small>
-            </div>
-
-            <!-- إدخال الرابط أو الكود -->
-            <div class="input-group" id="urlInputGroup">
-                <label for="appUrl">رابط الموقع (URL):</label>
-                <input type="url" id="appUrl" value="https://example.com" dir="ltr" placeholder="https://your-site.vercel.app">
-            </div>
-
-            <div class="input-group hidden" id="htmlInputGroup">
-                <label for="appHtml">كود HTML / CSS / JS:</label>
-                <textarea id="appHtml" rows="5" dir="ltr" placeholder="<h1>أهلاً بك في تطبيقي!</h1>"></textarea>
-            </div>
-
-            <!-- الأيقونة واللون -->
-            <div class="form-row">
-                <div class="input-group">
-                    <label for="appIcon">أيقونة التطبيق:</label>
-                    <input type="file" id="appIcon" accept="image/*">
-                </div>
-                <div class="input-group">
-                    <label for="themeColor">لون شريط الحالة:</label>
-                    <input type="color" id="themeColor" value="#ffb703">
-                </div>
-            </div>
-
-            <!-- خصائص إضافية -->
-            <div class="switches-grid">
-                <label class="switch-item">
-                    <input type="checkbox" id="optSplash" checked>
-                    <span>شاشة ترحيب (Splash Screen)</span>
-                </label>
-                <label class="switch-item">
-                    <input type="checkbox" id="optFullscreen">
-                    <span>ملء الشاشة (Full Screen)</span>
-                </label>
-                <label class="switch-item">
-                    <input type="checkbox" id="optZoom">
-                    <span>تفعيل التكبير (Zoom)</span>
-                </label>
-                <label class="switch-item">
-                    <input type="checkbox" id="optJs" checked>
-                    <span>تفعيل JavaScript</span>
-                </label>
-            </div>
-
-            <!-- زر الحفظ والإنشاء -->
-            <button class="build-btn" id="buildAppBtn">حفظ وإنشاء التطبيق الآن 🚀</button>
-
-            <!-- قسم تطبيقاتي المحفوظة في Firebase -->
-            <div id="myAppsSection" class="my-apps-section hidden">
-                <h3>📱 تطبيقاتي المحفوظة في السحابة</h3>
-                <div id="myAppsList" class="my-apps-list">
-                    <p class="muted-text">جاري تحميل تطبيقاتك...</p>
-                </div>
-            </div>
-        </section>
-
-        <!-- المعاينة الحية لشاشة الهاتف (يسار) -->
-        <section class="preview-panel">
-            <div class="phone-frame">
-                <div class="phone-notch"></div>
-                <div class="phone-status-bar" id="previewStatusBar">
-                    <span>9:41</span>
-                    <span>📶 🔋</span>
-                </div>
-                <div class="phone-app-header" id="previewHeader">
-                    <img id="previewIcon" src="https://placehold.co/40x40/0b0e14/ffb703?text=👑" alt="Icon">
-                    <span id="previewTitle">تطبيقي الملكي</span>
-                </div>
-                <div class="phone-screen" id="previewScreen">
-                    <div class="screen-placeholder">
-                        <span class="big-icon">📱</span>
-                        <h3 id="screenAppName">تطبيقي الملكي</h3>
-                        <p id="screenUrlText" dir="ltr">https://example.com</p>
-                        <button class="test-preview-btn" id="runLivePreview">تشغيل المعاينة الحية ▶️</button>
-                    </div>
-                    <iframe id="liveIframe" class="hidden" sandbox="allow-scripts allow-same-origin"></iframe>
-                </div>
-                <div class="phone-nav-bar">
-                    <span>◁</span>
-                    <span>○</span>
-                    <span>▢</span>
-                </div>
-            </div>
-        </section>
-
-    </main>
-
-    <!-- نافذة تأكيد الحفظ في Firebase -->
-    <div class="modal-overlay" id="buildModal">
-        <div class="modal-content">
-            <div class="modal-icon">✅</div>
-            <h3>تم حفظ طلب تطبيقك في قاعدة البيانات!</h3>
-            
-            <div class="order-id-box">
-                <span>رقم الطلب السحابي:</span>
-                <strong id="savedOrderId" dir="ltr">---</strong>
-            </div>
-
-            <p class="instruction-text">
-                تم تسجيل مشروعك بنجاح في نظام <strong>KingApp</strong>. سيتم مراجعة وبناء تطبيقك وتسليمك توقيعه <strong>(SHA-26)</strong> وملف توقيع التطبيق <strong>(.k12)</strong> على بريدك المسجل أو عبر:
-                <br>
-                <strong class="highlight-email" dir="ltr">kingapp.19k@gmail.com</strong>
-            </p>
-
-            <div class="modal-actions">
-                <button class="close-modal-btn" id="closeBuildModal">حسناً، رائع! 👑</button>
-            </div>
-        </div>
+  <!-- الهيدر العلوي -->
+  <header class="navbar">
+    <div class="logo">👑 KingApp</div>
+    <div id="user-area" class="user-area">
+      <button type="button" id="login-btn" class="btn-outline">تسجيل الدخول</button>
+      <div id="user-info" class="user-info hidden">
+        <img id="user-avatar" src="" alt="Avatar" />
+        <span id="user-name">المستخدم</span>
+        <button type="button" id="logout-btn" class="btn-danger-sm">خروج</button>
+      </div>
     </div>
-    <!-- نافذة إدخال الكلمة السرية لفتح الاتصال بقاعدة البيانات -->
-    <div class="modal-overlay active" id="secretGateModal">
-        <div class="modal-content">
-            <div class="modal-icon">🔐</div>
-            <h3>منطقة محمية - KingApp</h3>
-            <p class="subtitle" style="margin-bottom: 15px;">أدخل الكلمة السرية لجلب مفاتيح الاتصال بقاعدة البيانات</p>
-            
-            <div class="input-group">
-                <input type="password" id="secretPassInput" placeholder="أدخل الكلمة السرية هنا..." dir="ltr" style="text-align: center;">
-                <small class="error-msg hidden" id="secretPassError">❌ الكلمة السرية غير صحيحة!</small>
-            </div>
+  </header>
 
-            <button class="build-btn" id="unlockSystemBtn">فتح النظام 🔓</button>
+  <!-- شريط أزرار التنقل (Tabs) -->
+  <nav class="tabs-bar">
+    <button type="button" class="tab-btn active" data-tab="tab-builder">🛠️ صانع التطبيقات</button>
+    <button type="button" class="tab-btn" data-tab="tab-preview">📱 المعاينة الحية</button>
+    <button type="button" class="tab-btn" data-tab="tab-saved">☁️ تطبيقاتي المحفوظة</button>
+  </nav>
+
+  <!-- المحتوى الرئيسي -->
+  <main class="container">
+
+    <!-- القسم الأول: صانع التطبيقات -->
+    <section id="tab-builder" class="tab-content active">
+      <div class="card">
+        <h2>🛠️ إعدادات التطبيق</h2>
+        <p class="subtitle">حوّل موقعك أو فكرتك إلى تطبيق أندرويد متكامل بسهولة</p>
+
+        <div class="form-group">
+          <label>اسم التطبيق:</label>
+          <input type="text" id="app-name" placeholder="مثال: تطبيقي الملكي" value="تطبيقي الملكي" />
         </div>
-    </div>
 
-    <script type="module" src="script.js"></script>
+        <div class="form-group">
+          <label>اسم الحزمة (Package ID):</label>
+          <input type="text" id="app-package" placeholder="com.kingapp.myapp" value="com.kingapp.myapp" dir="ltr" />
+        </div>
+
+        <div class="form-group">
+          <label>فكرة التطبيق (مطلوب):</label>
+          <textarea id="app-idea" rows="3" placeholder="اشرح فكرة تطبيقك هنا..."></textarea>
+        </div>
+
+        <!-- أزرار اختيار نوع المصدر (رابط أو كود) -->
+        <div class="source-switch">
+          <button type="button" class="source-btn active" data-source="url">🌐 رابط موقع (URL)</button>
+          <button type="button" class="source-btn" data-source="code">💻 كود HTML / CSS / JS</button>
+        </div>
+
+        <div id="source-url-box" class="form-group">
+          <label>رابط الموقع (URL):</label>
+          <input type="url" id="app-url" placeholder="https://example.com" value="https://example.com" dir="ltr" />
+        </div>
+
+        <div id="source-code-box" class="form-group hidden">
+          <label>اكتب الكود الخاص بك:</label>
+          <textarea id="app-code" rows="5" dir="ltr" placeholder="<h1>أهلاً بك في تطبيقي</h1>"><h1>أهلاً بك في تطبيقي</h1></textarea>
+        </div>
+
+        <div class="form-group">
+          <label>أيقونة التطبيق:</label>
+          <input type="file" id="app-icon" accept="image/*" />
+        </div>
+
+        <div class="form-group row-between">
+          <label>لون شريط الحالة:</label>
+          <input type="color" id="theme-color" value="#f59e0b" />
+        </div>
+
+        <div class="checkbox-grid">
+          <label class="chk-item"><input type="checkbox" id="opt-splash" checked /> شاشة ترحيب (Splash)</label>
+          <label class="chk-item"><input type="checkbox" id="opt-fullscreen" /> ملء الشاشة (Full Screen)</label>
+          <label class="chk-item"><input type="checkbox" id="opt-zoom" /> تفعيل التكبير (Zoom)</label>
+          <label class="chk-item"><input type="checkbox" id="opt-js" checked /> تفعيل JavaScript</label>
+        </div>
+
+        <!-- زر المتابعة الأساسي -->
+        <div class="actions-stack">
+          <button type="button" id="btn-continue-email" class="btn-primary">✅ متابعة وإرسال الطلب عبر البريد</button>
+        </div>
+
+        <!-- رسالة تأكيد الحفظ السحابي -->
+        <div id="order-success" class="success-box hidden">
+          <h3>✅ تم حفظ طلب تطبيقك في قاعدة البيانات!</h3>
+          <p>رقم الطلب السحابي: <strong id="order-id">---</strong></p>
+          <p>سيتم بناء تطبيقك وإرسال ملف التوقيع إلى <strong>kingapp.19k@gmail.com</strong></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- القسم الثاني: المعاينة الحية -->
+    <section id="tab-preview" class="tab-content hidden">
+      <div class="card center-card">
+        <h2>📱 المعاينة الحية للتطبيق</h2>
+        <div class="phone-frame">
+          <div id="phone-statusbar" class="phone-statusbar" style="background:#f59e0b;">
+            <span id="preview-title">تطبيقي الملكي</span>
+            <span>9:41 🔋</span>
+          </div>
+          <iframe id="preview-iframe" src="https://example.com" sandbox="allow-scripts allow-same-origin"></iframe>
+        </div>
+        <button type="button" class="btn-outline back-to-builder">⬅️ رجوع للإعدادات</button>
+      </div>
+    </section>
+
+    <!-- القسم الثالث: تطبيقاتي المحفوظة -->
+    <section id="tab-saved" class="tab-content hidden">
+      <div class="card">
+        <h2>☁️ تطبيقاتي المحفوظة في السحابة</h2>
+        <div id="saved-apps-list" class="saved-list">
+          <p class="muted">سجّل الدخول لعرض تطبيقاتك المحفوظة...</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- نافذة تسجيل الدخول -->
+  <div id="auth-modal" class="modal hidden">
+    <div class="modal-card">
+      <h3>تسجيل الدخول إلى KingApp 👑</h3>
+      <button type="button" id="google-login-btn" class="btn-google">تسجيل الدخول عبر Google</button>
+      <button type="button" id="close-modal-btn" class="btn-outline">إغلاق</button>
+    </div>
+  </div>
+
+  <script type="module" src="script.js"></script>
 </body>
 </html>
