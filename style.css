@@ -9,7 +9,6 @@
     --border: #263042;
     --success: #10b981;
     --danger: #ef4444;
-    --gmail-red: #ea4335;
 }
 
 * {
@@ -25,7 +24,7 @@ body {
     min-height: 100vh;
 }
 
-/* Navbar & Brand Slogan */
+/* Navbar & Auth */
 .navbar {
     background: var(--bg-panel);
     border-bottom: 1px solid var(--border);
@@ -34,13 +33,7 @@ body {
     justify-content: space-between;
     align-items: center;
     flex-wrap: wrap;
-    gap: 10px;
-}
-
-.logo {
-    display: flex;
-    align-items: center;
-    gap: 10px;
+    gap: 12px;
 }
 
 .brand-title h1 {
@@ -50,7 +43,6 @@ body {
     align-items: center;
     flex-wrap: wrap;
     gap: 8px;
-    letter-spacing: 0.3px;
 }
 
 .brand-title h1 span {
@@ -58,7 +50,7 @@ body {
 }
 
 .brand-title .slogan {
-    font-size: 1.05rem;
+    font-size: 1rem;
     font-weight: 700;
     color: var(--text-main);
     background: rgba(255, 183, 3, 0.12);
@@ -67,13 +59,102 @@ body {
     border-radius: 12px;
 }
 
-.badge {
-    background: rgba(255, 183, 3, 0.15);
-    color: var(--primary);
-    padding: 5px 12px;
-    border-radius: 20px;
-    font-size: 0.8rem;
+.auth-buttons-group {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.auth-provider-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    border: none;
+    padding: 9px 15px;
+    border-radius: 12px;
+    font-weight: 800;
+    font-size: 0.88rem;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.auth-provider-btn:hover {
+    transform: translateY(-1px);
+}
+
+.google-btn {
+    background: #ffffff;
+    color: #1f2937;
+}
+
+.google-btn:hover {
+    box-shadow: 0 4px 15px rgba(255, 255, 255, 0.15);
+}
+
+.google-btn img {
+    width: 18px;
+    height: 18px;
+}
+
+.github-btn {
+    background: #24292f;
+    color: #ffffff;
+    border: 1px solid #3b434b;
+}
+
+.github-btn:hover {
+    background: #2f363d;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.4);
+}
+
+.user-profile {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    padding: 6px 12px;
+    border-radius: 14px;
+}
+
+.user-profile img {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 2px solid var(--primary);
+}
+
+.user-info {
+    display: flex;
+    flex-direction: column;
+    line-height: 1.2;
+}
+
+.user-info span {
+    font-size: 0.85rem;
     font-weight: 700;
+}
+
+.user-info small {
+    font-size: 0.72rem;
+    color: var(--text-muted);
+}
+
+.logout-btn {
+    background: rgba(239, 68, 68, 0.15);
+    color: var(--danger);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+    padding: 5px 10px;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.logout-btn:hover {
+    background: var(--danger);
+    color: #fff;
 }
 
 /* Main Grid */
@@ -101,6 +182,14 @@ body {
     padding: 25px;
 }
 
+.panel-header-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
 .config-panel h2 {
     font-size: 1.4rem;
     margin-bottom: 4px;
@@ -109,7 +198,27 @@ body {
 .subtitle {
     color: var(--text-muted);
     font-size: 0.9rem;
-    margin-bottom: 20px;
+}
+
+.badge {
+    background: rgba(16, 185, 129, 0.15);
+    color: var(--success);
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.warning-banner {
+    background: rgba(255, 183, 3, 0.12);
+    border: 1px solid rgba(255, 183, 3, 0.4);
+    color: var(--primary);
+    padding: 12px 15px;
+    border-radius: 12px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    margin-bottom: 18px;
 }
 
 .tabs {
@@ -252,11 +361,71 @@ body {
     font-size: 1.05rem;
     font-weight: 900;
     cursor: pointer;
-    transition: transform 0.2s;
+    transition: transform 0.2s, opacity 0.2s;
 }
 
-.build-btn:hover {
+.build-btn:hover:not(:disabled) {
     transform: translateY(-2px);
+}
+
+.build-btn:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* My Saved Apps Section */
+.my-apps-section {
+    margin-top: 28px;
+    padding-top: 22px;
+    border-top: 1px solid var(--border);
+}
+
+.my-apps-section h3 {
+    font-size: 1.1rem;
+    margin-bottom: 12px;
+    color: var(--primary);
+}
+
+.my-apps-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.saved-app-card {
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 15px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.saved-app-card h4 {
+    font-size: 0.95rem;
+    margin-bottom: 2px;
+}
+
+.saved-app-card p {
+    font-size: 0.78rem;
+    color: var(--text-muted);
+}
+
+.status-pill {
+    background: rgba(255, 183, 3, 0.15);
+    color: var(--primary);
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.muted-text {
+    color: var(--text-muted);
+    font-size: 0.85rem;
 }
 
 /* Phone Preview */
@@ -413,56 +582,36 @@ body {
 }
 
 .modal-icon {
-    font-size: 2.8rem;
+    font-size: 3rem;
     margin-bottom: 6px;
 }
 
 .modal-content h3 {
-    font-size: 1.3rem;
-    color: var(--text-main);
+    font-size: 1.25rem;
+    color: var(--success);
     margin-bottom: 15px;
 }
 
-.email-box {
+.order-id-box {
     background: var(--bg-input);
-    border: 1px solid var(--primary);
+    border: 1px dashed var(--primary);
     border-radius: 12px;
-    padding: 12px 15px;
+    padding: 10px 15px;
+    margin-bottom: 16px;
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 10px;
-    margin-bottom: 16px;
 }
 
-.email-box span {
+.order-id-box strong {
     font-family: monospace;
-    font-size: 1.05rem;
-    font-weight: 700;
     color: var(--primary);
-    user-select: all;
-}
-
-.copy-btn {
-    background: rgba(255, 183, 3, 0.15);
-    color: var(--primary);
-    border: 1px solid var(--primary);
-    padding: 6px 12px;
-    border-radius: 8px;
-    font-size: 0.8rem;
-    font-weight: 700;
-    cursor: pointer;
-    transition: all 0.2s;
-}
-
-.copy-btn:hover {
-    background: var(--primary);
-    color: #000;
+    font-size: 0.95rem;
 }
 
 .instruction-text {
     color: var(--text-main);
-    font-size: 0.95rem;
+    font-size: 0.92rem;
     line-height: 1.7;
     background: rgba(255, 255, 255, 0.03);
     padding: 14px;
@@ -471,50 +620,22 @@ body {
     margin-bottom: 20px;
 }
 
-.modal-actions {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-
-.gmail-btn {
-    display: block;
-    width: 100%;
-    padding: 13px;
-    background: var(--gmail-red);
-    color: #fff;
-    text-decoration: none;
-    border-radius: 12px;
-    font-weight: 800;
-    font-size: 0.98rem;
-    transition: opacity 0.2s, transform 0.2s;
-}
-
-.gmail-btn:hover {
-    opacity: 0.92;
-    transform: translateY(-1px);
-}
-
-.secondary-mail-btn {
-    display: block;
-    width: 100%;
-    padding: 10px;
-    background: rgba(16, 185, 129, 0.15);
-    color: var(--success);
-    border: 1px solid var(--success);
-    text-decoration: none;
-    border-radius: 12px;
-    font-weight: 700;
-    font-size: 0.88rem;
+.highlight-email {
+    color: var(--primary);
+    font-family: monospace;
+    font-size: 1rem;
+    display: inline-block;
+    margin-top: 6px;
 }
 
 .close-modal-btn {
     width: 100%;
-    padding: 10px;
-    background: var(--bg-input);
-    color: var(--text-muted);
-    border: 1px solid var(--border);
+    padding: 12px;
+    background: var(--primary);
+    color: #000;
+    border: none;
     border-radius: 12px;
-    font-weight: 600;
+    font-weight: 800;
+    font-size: 0.95rem;
     cursor: pointer;
 }
