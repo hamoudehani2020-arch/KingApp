@@ -9,14 +9,40 @@
 </head>
 <body>
 
-    <!-- الهيدر والشعار -->
+    <!-- الهيدر والشعار وتسجيل الدخول -->
     <header class="navbar">
         <div class="logo">
             <div class="brand-title">
                 <h1>King<span>App</span> <small class="slogan">لتصنع تطبيقك الاول👑</small></h1>
             </div>
         </div>
-        <div class="badge">v1.0 • Web to App Builder</div>
+
+        <div class="auth-area">
+            <!-- أزرار تسجيل الدخول (تظهر قبل الدخول) -->
+            <div id="authButtonsGroup" class="auth-buttons-group">
+                <button id="googleLoginBtn" class="auth-provider-btn google-btn">
+                    <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google">
+                    <span>Google</span>
+                </button>
+
+                <button id="githubLoginBtn" class="auth-provider-btn github-btn">
+                    <svg height="20" width="20" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                        <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"></path>
+                    </svg>
+                    <span>GitHub</span>
+                </button>
+            </div>
+
+            <!-- معلومات المستخدم (تظهر بعد الدخول) -->
+            <div id="userProfile" class="user-profile hidden">
+                <img id="userAvatar" src="" alt="Avatar">
+                <div class="user-info">
+                    <span id="userName">المستخدم</span>
+                    <small id="userEmail" dir="ltr"></small>
+                </div>
+                <button id="logoutBtn" class="logout-btn" title="تسجيل الخروج">خروج</button>
+            </div>
+        </div>
     </header>
 
     <!-- القسم الرئيسي -->
@@ -24,8 +50,18 @@
         
         <!-- لوحة الإعدادات (يمين) -->
         <section class="config-panel">
-            <h2>إعدادات التطبيق 🛠️</h2>
-            <p class="subtitle">حوّل موقعك أو فكرتك إلى تطبيق أندرويد متكامل</p>
+            <div class="panel-header-row">
+                <div>
+                    <h2>إعدادات التطبيق 🛠️</h2>
+                    <p class="subtitle">حوّل موقعك أو فكرتك إلى تطبيق أندرويد واحفظه في السحابة</p>
+                </div>
+                <span class="badge">Firebase Cloud ☁️</span>
+            </div>
+
+            <!-- تنبيه تسجيل الدخول -->
+            <div id="loginWarningBanner" class="warning-banner">
+                🔐 يرجى تسجيل الدخول بحساب <strong>Google</strong> أو <strong>GitHub</strong> أولاً لحفظ وإنشاء تطبيقاتك في قاعدة البيانات.
+            </div>
 
             <!-- اختيار نوع المشروع -->
             <div class="tabs">
@@ -37,7 +73,7 @@
             <div class="form-row">
                 <div class="input-group">
                     <label for="appName">اسم التطبيق:</label>
-                    <input type="text" id="appName" value="تطبيقي الملكي" placeholder="مثال: Killmy Game">
+                    <input type="text" id="appName" value="تطبيقي الملكي" placeholder="مثال: Google Web">
                 </div>
                 <div class="input-group">
                     <label for="packageName">اسم الحزمة (Package ID):</label>
@@ -95,8 +131,16 @@
                 </label>
             </div>
 
-            <!-- زر البناء -->
-            <button class="build-btn" id="buildAppBtn">إنشاء وبناء التطبيق الآن 🚀</button>
+            <!-- زر الحفظ والإنشاء -->
+            <button class="build-btn" id="buildAppBtn">حفظ وإنشاء التطبيق الآن 🚀</button>
+
+            <!-- قسم تطبيقاتي المحفوظة في Firebase -->
+            <div id="myAppsSection" class="my-apps-section hidden">
+                <h3>📱 تطبيقاتي المحفوظة في السحابة</h3>
+                <div id="myAppsList" class="my-apps-list">
+                    <p class="muted-text">جاري تحميل تطبيقاتك...</p>
+                </div>
+            </div>
         </section>
 
         <!-- المعاينة الحية لشاشة الهاتف (يسار) -->
@@ -130,36 +174,29 @@
 
     </main>
 
-    <!-- نافذة البريد الإلكتروني وتفاصيل البناء (Modal) -->
+    <!-- نافذة تأكيد الحفظ في Firebase -->
     <div class="modal-overlay" id="buildModal">
         <div class="modal-content">
-            <div class="modal-icon">📩</div>
-            <h3>إكمال إنشاء التطبيق</h3>
+            <div class="modal-icon">✅</div>
+            <h3>تم حفظ طلب تطبيقك في قاعدة البيانات!</h3>
             
-            <!-- صندوق البريد الإلكتروني -->
-            <div class="email-box">
-                <span id="targetEmail" dir="ltr">kingapp.19k@gmail.com</span>
-                <button class="copy-btn" id="copyEmailBtn" title="نسخ البريد">نسخ 📋</button>
+            <div class="order-id-box">
+                <span>رقم الطلب السحابي:</span>
+                <strong id="savedOrderId" dir="ltr">---</strong>
             </div>
 
-            <!-- النص المطلوب -->
             <p class="instruction-text">
-                تواصل مع البريد الالكتروني في الأعلى وسيتم انشاء تطبيقك وتسليمك لتوقيعه (SHA-26) وملف توقيع التطبيق (.k12)
+                تم تسجيل مشروعك بنجاح في نظام <strong>KingApp</strong>. سيتم مراجعة وبناء تطبيقك وتسليمك توقيعه <strong>(SHA-26)</strong> وملف توقيع التطبيق <strong>(.k12)</strong> على بريدك المسجل أو عبر:
+                <br>
+                <strong class="highlight-email" dir="ltr">kingapp.19k@gmail.com</strong>
             </p>
 
-            <!-- أزرار الإرسال عبر Gmail -->
             <div class="modal-actions">
-                <a href="#" target="_blank" id="sendGmailBtn" class="gmail-btn">
-                    إرسال معلومات التطبيق عبر Gmail ✉️
-                </a>
-                <a href="#" id="sendDefaultMailBtn" class="secondary-mail-btn">
-                    فتح في تطبيق البريد الافتراضي
-                </a>
-                <button class="close-modal-btn" id="closeBuildModal">إغلاق</button>
+                <button class="close-modal-btn" id="closeBuildModal">حسناً، رائع! 👑</button>
             </div>
         </div>
     </div>
 
-    <script src="script.js"></script>
+    <script type="module" src="script.js"></script>
 </body>
 </html>
