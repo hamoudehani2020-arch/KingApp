@@ -27,6 +27,7 @@
     <button type="button" class="tab-btn active" data-tab="tab-builder">🛠️ صانع التطبيقات</button>
     <button type="button" class="tab-btn" data-tab="tab-preview">📱 المعاينة الحية</button>
     <button type="button" class="tab-btn" data-tab="tab-saved">☁️ تطبيقاتي المحفوظة</button>
+    <button type="button" class="tab-btn" data-tab="tab-admin">🛡️ الأدمن</button>
   </nav>
 
   <!-- المحتوى الرئيسي -->
@@ -125,12 +126,58 @@
       </div>
     </section>
 
+    <!-- القسم الرابع: لوحة تحكم الأدمن المحمية بـ PIN -->
+    <section id="tab-admin" class="tab-content hidden">
+      <!-- شاشة قفل PIN -->
+      <div id="admin-lock-box" class="card center-card">
+        <h2>🛡️ لوحة تحكم الأدمن</h2>
+        <p class="subtitle">أدخل رمز الحماية السري (PIN) للوصول إلى إدارة الطلبات</p>
+        <div class="form-group" style="max-width: 280px;">
+          <input type="password" id="admin-pin-input" inputmode="numeric" placeholder="••••••" dir="ltr" style="text-align:center; font-size:1.3rem; letter-spacing:6px;" />
+        </div>
+        <button type="button" id="admin-unlock-btn" class="btn-primary" style="max-width: 280px;">🔓 فتح لوحة التحكم</button>
+      </div>
+
+      <!-- محتوى لوحة الأدمن بعد التحقق -->
+      <div id="admin-panel-box" class="card hidden">
+        <div class="row-between" style="margin-bottom: 16px;">
+          <div>
+            <h2>👑 إدارة طلبات KingApp</h2>
+            <p class="subtitle" style="margin-bottom:0;">عرض وتحديث حالة التطبيقات وإضافة روابط التحميل</p>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <button type="button" id="admin-refresh-btn" class="btn-outline">🔄 تحديث</button>
+            <button type="button" id="admin-lock-btn" class="btn-danger-sm">🔒 قفل</button>
+          </div>
+        </div>
+        <div id="admin-orders-list" class="saved-list">
+          <p class="muted">جاري تحميل جميع الطلبات...</p>
+        </div>
+      </div>
+    </section>
+
   </main>
 
-  <!-- نافذة تسجيل الدخول -->
+  <!-- نافذة تسجيل الدخول (بريد إلكتروني + Google) -->
   <div id="auth-modal" class="modal hidden">
     <div class="modal-card">
       <h3>تسجيل الدخول إلى KingApp 👑</h3>
+      <p style="font-size:0.82rem; color:#94a3b8;">سجّل بالبريد الإلكتروني مباشرة أو عبر Google</p>
+
+      <input type="email" id="auth-email" placeholder="البريد الإلكتروني (example@gmail.com)" dir="ltr" style="width:100%; padding:11px 12px; border-radius:10px; border:1px solid #273349; background:#1b2436; color:#f8fafc; outline:none;" />
+      <input type="password" id="auth-password" placeholder="كلمة المرور (6 أحرف على الأقل)" dir="ltr" style="width:100%; padding:11px 12px; border-radius:10px; border:1px solid #273349; background:#1b2436; color:#f8fafc; outline:none;" />
+
+      <div style="display:flex; gap:8px; width:100%;">
+        <button type="button" id="email-login-btn" class="btn-primary" style="padding:10px; font-size:0.9rem;">دخول</button>
+        <button type="button" id="email-register-btn" class="btn-outline" style="flex:1; padding:10px; font-size:0.9rem;">حساب جديد</button>
+      </div>
+
+      <div style="display:flex; align-items:center; gap:8px; color:#64748b; font-size:0.8rem; margin:2px 0;">
+        <hr style="flex:1; border:0; border-top:1px solid #273349;">
+        <span>أو</span>
+        <hr style="flex:1; border:0; border-top:1px solid #273349;">
+      </div>
+
       <button type="button" id="google-login-btn" class="btn-google">تسجيل الدخول عبر Google</button>
       <button type="button" id="close-modal-btn" class="btn-outline">إغلاق</button>
     </div>
