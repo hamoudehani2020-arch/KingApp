@@ -3,6 +3,8 @@ import {
   getAuth,
   GoogleAuthProvider,
   signInWithPopup,
+  signInWithRedirect,
+  getRedirectResult,
   onAuthStateChanged,
   signOut
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -24,7 +26,7 @@ let currentUser = null;
 let currentSource = "url";
 
 // ==========================================
-// 1. تفعيل أزرار الواجهة والتبويبات فوراً (بدون انتظار Firebase)
+// 1. تفعيل أزرار الواجهة والتبويبات فوراً
 // ==========================================
 document.addEventListener("DOMContentLoaded", () => {
   // التبديل بين التبويبات الثلاثة (صانع التطبيقات / المعاينة / المحفوظة)
@@ -120,11 +122,19 @@ document.addEventListener("DOMContentLoaded", () => {
       alert("جاري تحميل إعدادات Firebase، انتظر ثانيتين وحاول مجدداً.");
       return;
     }
+
+    const provider = new GoogleAuthProvider();
+    provider.setCustomParameters({ prompt: "select_account" });
+
     try {
-      await signInWithPopup(auth, new GoogleAuthProvider());
+      await signInWithPopup(auth, provider);
       authModal?.classList.add("hidden");
     } catch (err) {
-      alert("تعذر تسجيل الدخول: " + err.message);
+      if (err.code === "auth/popup-blocked" || err.code === "auth/popup-closed-by-user") {
+        await signInWithRedirect(auth, provider);
+      } else {
+        alert("سبب الخطأ: " + err.code + "\n" + err.message);
+      }
     }
   });
 
@@ -232,7 +242,9 @@ async function handleBuildAndSend() {
   window.open(gmailUrl, "_blank");
 }
 
-
+// ==========================================
+// 2. جلب بيانات Firebase من الرابط الخارجي (valuessecrecy.vercel.app)
+// ==========================================
 async function initFirebaseFromVault() {
   try {
     const res = await fetch(VAULT_URL);
@@ -253,6 +265,10 @@ async function initFirebaseFromVault() {
     const app = initializeApp(firebaseConfig);
     auth = getAuth(app);
     db = getFirestore(app);
+
+    getRedirectResult(auth).catch((err) => {
+      alert("فشل إكمال الدخول: " + err.code + "\n" + err.message);
+    });
 
     onAuthStateChanged(auth, (user) => {
       currentUser = user;
