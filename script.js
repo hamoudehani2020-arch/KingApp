@@ -53,7 +53,8 @@ async function initKingApp() {
     });
   } catch (error) {
     console.error("فشل تهيئة Firebase:", error);
-    alert("تعذر الاتصال بالخزنة، تأكد من إعدادات CORS في valuessecrecy أو صحة تنسيق JSON.");
+        alert("السبب الدقيق: " + error.message);
+
   }
 }
 
