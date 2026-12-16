@@ -3,6 +3,8 @@ import {
   getAuth,
   GoogleAuthProvider,
   signInWithPopup,
+  signInWithEmailAndPassword,
+  createUserWithEmailAndPassword,
   onAuthStateChanged,
   signOut
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -13,6 +15,9 @@ import {
   query,
   where,
   getDocs,
+  doc,
+  updateDoc,
+  deleteDoc,
   serverTimestamp
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
@@ -22,12 +27,13 @@ let auth = null;
 let db = null;
 let currentUser = null;
 let currentSource = "url";
+let isAdminUnlocked = false;
 
 // ==========================================
 // 1. تفعيل أزرار الواجهة والتبويبات فوراً
 // ==========================================
 document.addEventListener("DOMContentLoaded", () => {
-  // التبديل بين التبويبات الثلاثة (صانع التطبيقات / المعاينة / المحفوظة)
+  // التبديل بين التبويبات
   const tabBtns = document.querySelectorAll(".tab-btn");
   const tabContents = document.querySelectorAll(".tab-content");
 
@@ -49,6 +55,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       if (targetId === "tab-preview") updateLivePreview();
       if (targetId === "tab-saved") loadSavedApps();
+      if (targetId === "tab-admin" && isAdminUnlocked) loadAllAdminOrders();
     });
   });
 
@@ -99,6 +106,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const loginBtn = document.getElementById("login-btn");
   const authModal = document.getElementById("auth-modal");
   const closeModalBtn = document.getElementById("close-modal-btn");
+  const emailLoginBtn = document.getElementById("email-login-btn");
+  const emailRegisterBtn = document.getElementById("email-register-btn");
   const googleLoginBtn = document.getElementById("google-login-btn");
   const logoutBtn = document.getElementById("logout-btn");
 
@@ -114,13 +123,40 @@ document.addEventListener("DOMContentLoaded", () => {
     if (e.target === authModal) authModal.classList.add("hidden");
   });
 
-  // تسجيل الدخول عبر Google (Popup مباشر مع إظهار رمز الخطأ إن وُجد)
-  googleLoginBtn?.addEventListener("click", async () => {
-    if (!auth) {
-      alert("جاري تحميل إعدادات Firebase، انتظر ثانيتين وحاول مجدداً.");
-      return;
-    }
+  // تسجيل الدخول بالبريد الإلكتروني وكلمة المرور
+  emailLoginBtn?.addEventListener("click", async () => {
+    if (!auth) return alert("جاري تحميل إعدادات Firebase، انتظر ثانيتين وحاول مجدداً.");
+    const email = document.getElementById("auth-email")?.value.trim();
+    const pass = document.getElementById("auth-password")?.value;
+    if (!email || !pass) return alert("⚠️ اكتب البريد الإلكتروني وكلمة المرور أولاً.");
 
+    try {
+      await signInWithEmailAndPassword(auth, email, pass);
+      authModal?.classList.add("hidden");
+    } catch (err) {
+      alert("تعذر تسجيل الدخول: " + err.message);
+    }
+  });
+
+  // إنشاء حساب جديد بالبريد الإلكتروني وكلمة المرور
+  emailRegisterBtn?.addEventListener("click", async () => {
+    if (!auth) return alert("جاري تحميل إعدادات Firebase، انتظر ثانيتين وحاول مجدداً.");
+    const email = document.getElementById("auth-email")?.value.trim();
+    const pass = document.getElementById("auth-password")?.value;
+    if (!email || !pass) return alert("⚠️ اكتب البريد الإلكتروني وكلمة المرور (6 أحرف على الأقل).");
+
+    try {
+      await createUserWithEmailAndPassword(auth, email, pass);
+      authModal?.classList.add("hidden");
+      alert("✅ تم إنشاء حسابك وتسجيل الدخول بنجاح!");
+    } catch (err) {
+      alert("تعذر إنشاء الحساب: " + err.message);
+    }
+  });
+
+  // تسجيل الدخول عبر Google
+  googleLoginBtn?.addEventListener("click", async () => {
+    if (!auth) return alert("جاري تحميل إعدادات Firebase، انتظر ثانيتين وحاول مجدداً.");
     const provider = new GoogleAuthProvider();
     provider.setCustomParameters({ prompt: "select_account" });
 
@@ -128,7 +164,7 @@ document.addEventListener("DOMContentLoaded", () => {
       await signInWithPopup(auth, provider);
       authModal?.classList.add("hidden");
     } catch (err) {
-      alert("رمز الخطأ: " + err.code + "\n" + err.message);
+      alert("ملاحظة: تعذر فتح نافذة Google على هذا المتصفح (" + err.code + "). يمكنك الدخول مباشرة بالبريد وكلمة المرور في الأعلى!");
     }
   });
 
@@ -140,6 +176,64 @@ document.addEventListener("DOMContentLoaded", () => {
   // زر المتابعة وإرسال الطلب عبر البريد والحفظ في السحابة
   const continueBtn = document.getElementById("btn-continue-email");
   continueBtn?.addEventListener("click", handleBuildAndSend);
+
+  // ==========================================
+  // التحقق من رمز الأدمن عبر متغير البيئة ADMIN_PIN في Vercel
+  // ==========================================
+  const unlockBtn = document.getElementById("admin-unlock-btn");
+  const lockBtn = document.getElementById("admin-lock-btn");
+  const refreshAdminBtn = document.getElementById("admin-refresh-btn");
+  const pinInput = document.getElementById("admin-pin-input");
+
+  unlockBtn?.addEventListener("click", async () => {
+    const enteredPin = pinInput?.value.trim();
+    if (!enteredPin) {
+      alert("⚠️ أدخل رمز الـ PIN أولاً.");
+      pinInput?.focus();
+      return;
+    }
+
+    unlockBtn.disabled = true;
+    const originalText = unlockBtn.textContent;
+    unlockBtn.textContent = "⏳ جاري التحقق...";
+
+    try {
+      const response = await fetch("/api/verify-admin", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pin: enteredPin })
+      });
+
+      const result = await response.json();
+
+      if (response.ok && result.ok) {
+        isAdminUnlocked = true;
+        pinInput.value = "";
+        document.getElementById("admin-lock-box")?.classList.add("hidden");
+        document.getElementById("admin-panel-box")?.classList.remove("hidden");
+        loadAllAdminOrders();
+      } else {
+        alert("❌ " + (result.error || "رمز الـ PIN غير صحيح!"));
+        pinInput.value = "";
+        pinInput?.focus();
+      }
+    } catch (err) {
+      alert("تعذر الاتصال بخادم التحقق: " + err.message);
+    } finally {
+      unlockBtn.disabled = false;
+      unlockBtn.textContent = originalText;
+    }
+  });
+
+  lockBtn?.addEventListener("click", () => {
+    isAdminUnlocked = false;
+    document.getElementById("admin-panel-box")?.classList.add("hidden");
+    document.getElementById("admin-lock-box")?.classList.remove("hidden");
+  });
+
+  refreshAdminBtn?.addEventListener("click", () => {
+    if (isAdminUnlocked) loadAllAdminOrders();
+  });
 
   // بدء جلب إعدادات Firebase في الخلفية
   initFirebaseFromVault();
@@ -204,6 +298,7 @@ async function handleBuildAndSend() {
         userId: currentUser ? currentUser.uid : "guest",
         userEmail: currentUser ? currentUser.email : "غير مسجل",
         status: "قيد المراجعة",
+        apkUrl: "",
         createdAt: serverTimestamp()
       });
 
@@ -270,7 +365,8 @@ async function initFirebaseFromVault() {
       if (user) {
         loginBtn?.classList.add("hidden");
         userInfo?.classList.remove("hidden");
-        if (userName) userName.textContent = user.displayName || user.email || "المستخدم";
+        const nameLabel = user.displayName || (user.email ? user.email.split("@")[0] : "المستخدم");
+        if (userName) userName.textContent = nameLabel;
         if (userAvatar) userAvatar.src = user.photoURL || "https://placehold.co/40x40/f59e0b/000?text=👑";
         loadSavedApps();
       } else {
@@ -283,7 +379,9 @@ async function initFirebaseFromVault() {
   }
 }
 
-// عرض التطبيقات المحفوظة للمستخدم في تبويب "تطبيقاتي المحفوظة"
+// ==========================================
+// 3. عرض التطبيقات المحفوظة للمستخدم (مع زر التحميل إن توفر رابط APK)
+// ==========================================
 async function loadSavedApps() {
   const listEl = document.getElementById("saved-apps-list");
   if (!listEl) return;
@@ -308,10 +406,16 @@ async function loadSavedApps() {
       const data = docSnap.data();
       const item = document.createElement("div");
       item.className = "saved-item";
+
+      const downloadHtml = data.apkUrl
+        ? `<a href="${data.apkUrl}" target="_blank" style="display:inline-block; margin-top:6px; background:#10b981; color:#000; padding:4px 10px; border-radius:8px; font-size:0.78rem; font-weight:800; text-decoration:none;">📥 تحميل APK</a>`
+        : "";
+
       item.innerHTML = `
         <div>
           <strong>👑 ${data.appName || "تطبيق بدون اسم"}</strong>
           <div style="font-size:0.8rem; color:#94a3b8; margin-top:4px;">${data.appPackage || ""}</div>
+          ${downloadHtml}
         </div>
         <span style="background:rgba(245,158,11,0.15); color:#f59e0b; padding:4px 10px; border-radius:8px; font-size:0.8rem; font-weight:700;">
           ${data.status || "قيد المراجعة"}
@@ -321,5 +425,88 @@ async function loadSavedApps() {
     });
   } catch (err) {
     listEl.innerHTML = `<p class="muted">تعذر تحميل القائمة: ${err.message}</p>`;
+  }
+}
+
+// ==========================================
+// 4. وظائف لوحة تحكم الأدمن (عرض الكل + تحديث الحالة ورابط APK + حذف)
+// ==========================================
+async function loadAllAdminOrders() {
+  const adminList = document.getElementById("admin-orders-list");
+  if (!adminList || !db) return;
+
+  adminList.innerHTML = `<p class="muted">جاري جلب جميع الطلبات من السحابة...</p>`;
+  try {
+    const snap = await getDocs(collection(db, "app_requests"));
+    if (snap.empty) {
+      adminList.innerHTML = `<p class="muted">لا توجد طلبات تطبيقات في قاعدة البيانات حالياً.</p>`;
+      return;
+    }
+
+    adminList.innerHTML = "";
+    snap.forEach((docSnap) => {
+      const data = docSnap.data();
+      const id = docSnap.id;
+
+      const card = document.createElement("div");
+      card.style.cssText = "background:#1b2436; border:1px solid #273349; border-radius:14px; padding:14px; display:flex; flex-direction:column; gap:10px;";
+
+      card.innerHTML = `
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong style="color:#f59e0b; font-size:1rem;">👑 ${data.appName || "بدون اسم"}</strong>
+          <span style="font-size:0.75rem; color:#94a3b8;" dir="ltr">${data.appPackage || ""}</span>
+        </div>
+        <div style="font-size:0.84rem; color:#cbd5e1;"><strong>الفكرة:</strong> ${data.appIdea || "-"}</div>
+        <div style="font-size:0.8rem; color:#94a3b8;">
+          <strong>المصدر (${data.sourceType || "url"}):</strong>
+          <span dir="ltr" style="word-break:break-all;">${(data.sourceValue || "").slice(0, 120)}</span>
+        </div>
+        <div style="font-size:0.78rem; color:#64748b;">المستخدم: ${data.userEmail || "زائر"}</div>
+
+        <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:4px;">
+          <select id="status-${id}" style="flex:1; min-width:130px; padding:8px; border-radius:8px; background:#121826; color:#f8fafc; border:1px solid #273349;">
+            <option value="قيد المراجعة" ${data.status === "قيد المراجعة" ? "selected" : ""}>⏳ قيد المراجعة</option>
+            <option value="جاري البناء" ${data.status === "جاري البناء" ? "selected" : ""}>🔨 جاري البناء</option>
+            <option value="جاهز للتحميل" ${data.status === "جاهز للتحميل" ? "selected" : ""}>✅ جاهز للتحميل</option>
+          </select>
+          <input type="url" id="apk-${id}" placeholder="رابط تحميل APK (MediaFire / Drive)" value="${data.apkUrl || ""}" dir="ltr" style="flex:2; min-width:180px; padding:8px; border-radius:8px; background:#121826; color:#f8fafc; border:1px solid #273349;" />
+        </div>
+
+        <div style="display:flex; gap:8px; justify-content:flex-end;">
+          <button type="button" data-save-id="${id}" class="btn-outline" style="border-color:#10b981; color:#10b981;">💾 حفظ التحديث</button>
+          <button type="button" data-del-id="${id}" class="btn-danger-sm">🗑️ حذف</button>
+        </div>
+      `;
+
+      // زر حفظ تحديث الحالة ورابط التحميل
+      card.querySelector(`[data-save-id="${id}"]`).addEventListener("click", async () => {
+        const newStatus = document.getElementById(`status-${id}`).value;
+        const newApkUrl = document.getElementById(`apk-${id}`).value.trim();
+        try {
+          await updateDoc(doc(db, "app_requests", id), {
+            status: newStatus,
+            apkUrl: newApkUrl
+          });
+          alert("✅ تم تحديث الطلب بنجاح!");
+        } catch (err) {
+          alert("خطأ أثناء التحديث: " + err.message);
+        }
+      });
+
+      // زر حذف الطلب
+      card.querySelector(`[data-del-id="${id}"]`).addEventListener("click", async () => {
+        if (!confirm("هل أنت متأكد من حذف هذا الطلب نهائياً؟")) return;
+        try {
+          await deleteDoc(doc(db, "app_requests", id));
+          card.remove();
+        } catch (err) {
+          alert("خطأ أثناء الحذف: " + err.message);
+        }
+      });
+
+      adminList.appendChild(card);
+    });
+  } catch (err) {
+    adminList.innerHTML = `<p class="muted">تعذر جلب الطلبات: ${err.message}</p>`;
   }
 }
