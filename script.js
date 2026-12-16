@@ -3,8 +3,6 @@ import {
   getAuth,
   GoogleAuthProvider,
   signInWithPopup,
-  signInWithRedirect,
-  getRedirectResult,
   onAuthStateChanged,
   signOut
 } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
@@ -116,7 +114,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (e.target === authModal) authModal.classList.add("hidden");
   });
 
-  // تسجيل الدخول عبر Google
+  // تسجيل الدخول عبر Google (Popup مباشر مع إظهار رمز الخطأ إن وُجد)
   googleLoginBtn?.addEventListener("click", async () => {
     if (!auth) {
       alert("جاري تحميل إعدادات Firebase، انتظر ثانيتين وحاول مجدداً.");
@@ -130,11 +128,7 @@ document.addEventListener("DOMContentLoaded", () => {
       await signInWithPopup(auth, provider);
       authModal?.classList.add("hidden");
     } catch (err) {
-      if (err.code === "auth/popup-blocked" || err.code === "auth/popup-closed-by-user") {
-        await signInWithRedirect(auth, provider);
-      } else {
-        alert("سبب الخطأ: " + err.code + "\n" + err.message);
-      }
+      alert("رمز الخطأ: " + err.code + "\n" + err.message);
     }
   });
 
@@ -265,10 +259,6 @@ async function initFirebaseFromVault() {
     const app = initializeApp(firebaseConfig);
     auth = getAuth(app);
     db = getFirestore(app);
-
-    getRedirectResult(auth).catch((err) => {
-      alert("فشل إكمال الدخول: " + err.code + "\n" + err.message);
-    });
 
     onAuthStateChanged(auth, (user) => {
       currentUser = user;
