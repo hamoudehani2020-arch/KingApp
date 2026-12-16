@@ -22,18 +22,19 @@ let app, auth, db;
 let currentUser = null;
 const provider = new GoogleAuthProvider();
 
-// 1. تهيئة النظام وجلب مفاتيح Firebase من index1.html في valuessecrecy
+// 1. تهيئة النظام وجلب مفاتيح Firebase من عنصر secret-data في valuessecrecy
 async function initKingApp() {
   try {
     const response = await fetch("https://valuessecrecy.vercel.app/index1.html");
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
 
-    const rawText = await response.text();
-    // تنظيف النص في حال وجود أي فراغات أو وسوم زائدة قبل استخراج JSON
-    const jsonMatch = rawText.match(/\{[\s\S]*\}/);
-    if (!jsonMatch) throw new Error("تنسيق JSON غير صالح في الخزنة");
+    const htmlText = await response.text();
+    const parser = new DOMParser();
+    const doc = parser.parseFromString(htmlText, "text/html");
+    const secretElement = doc.getElementById("secret-data");
 
-    const firebaseConfig = JSON.parse(jsonMatch[0]);
+    if (!secretElement) throw new Error("لم يتم العثور على عنصر secret-data");
+    const firebaseConfig = JSON.parse(secretElement.textContent.trim());
 
     app = initializeApp(firebaseConfig);
     auth = getAuth(app);
@@ -52,7 +53,7 @@ async function initKingApp() {
     });
   } catch (error) {
     console.error("فشل تهيئة Firebase:", error);
-    alert("تعذر الاتصال بالخزنة، تأكد من إعدادات CORS في valuessecrecy أو اتصال الإنترنت.");
+    alert("تعذر الاتصال بالخزنة، تأكد من إعدادات CORS في valuessecrecy أو صحة تنسيق JSON.");
   }
 }
 
@@ -116,13 +117,11 @@ async function handleGoogleSignIn() {
 
 // 4. ربط أزرار الواجهة والتبويبات والمعاينة الحية
 function setupUIEvents() {
-  // ربط زر تسجيل الدخول عبر Google داخل النافذة المنبثقة
   const googleSignInBtn = document.querySelector("#googleLoginBtn, .google-btn, [data-provider='google']");
   if (googleSignInBtn) {
     googleSignInBtn.addEventListener("click", handleGoogleSignIn);
   }
 
-  // إغلاق النافذة المنبثقة عند الضغط خارجها أو على زر الإغلاق
   const closeModalBtn = document.querySelector(".close-modal, #closeLoginModal");
   if (closeModalBtn) {
     closeModalBtn.addEventListener("click", () => {
@@ -131,7 +130,6 @@ function setupUIEvents() {
     });
   }
 
-  // التبديل بين التبويبات (صانع التطبيقات / المعاينة الحية / تطبيقاتي المحفوظة / الأدمن)
   const tabButtons = document.querySelectorAll("[data-tab], .tab-btn");
   const tabContents = document.querySelectorAll(".tab-content, [data-tab-content]");
 
@@ -154,7 +152,6 @@ function setupUIEvents() {
     });
   });
 
-  // زر متابعة وإرسال الطلب عبر البريد + الحفظ في Firestore
   const submitBtn = document.querySelector("#submitAppBtn, .submit-btn, button[type='submit']");
   if (submitBtn) {
     submitBtn.addEventListener("click", async (e) => {
@@ -203,7 +200,6 @@ async function submitAppRequest() {
     createdAt: new Date().toISOString()
   };
 
-  // حفظ في Firestore إذا كان المستخدم مسجلاً
   if (db && currentUser) {
     try {
       await addDoc(collection(db, "apps"), {
@@ -216,7 +212,6 @@ async function submitAppRequest() {
     }
   }
 
-  // تجهيز رسالة البريد الإلكتروني إلى kingapp.19k@gmail.com
   const subject = encodeURIComponent(`طلب إنشاء تطبيق جديد: ${appName} (${packageId})`);
   const body = encodeURIComponent(
     `مرحباً فريق KingApp، أرغب بتحويل مشروعي إلى تطبيق أندرويد APK:\n\n` +
